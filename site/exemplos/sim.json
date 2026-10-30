@@ -1,0 +1,22 @@
+{
+  "state": "sim",
+  "active": true,
+  "checkedAt": "2025-01-22T21:00:00+00:00",
+  "activeDays": 60,
+  "maybeDays": 30,
+  "articlesChecked": 1,
+  "announcement": {
+    "title": "Notas da Atualização 25.S1.2",
+    "url": "https://www.leagueoflegends.com/pt-br/news/game-updates/patch-25-s1-2-notes/",
+    "publishedAt": "2025-01-22T19:00:00.000Z",
+    "snippet": "O URFeA voltou! O modo acontecerá no mapa de Noxus juntamente com todas as mudanças e sistemas, contando com alguns ajustes para combinar com o ritmo acelerado. EUW, EUN, RU, TR e ME1: 23 de janeiro de 2025, às 13h BRT TODAS as outras",
+    "startDate": {
+      "text": "23 de janeiro de 2025, às 17h BRT",
+      "date": "2025-01-23",
+      "datetime": "2025-01-23T17:00:00-03:00"
+    },
+    "daysAgo": 0,
+    "activeUntil": "2025-03-23T19:00:00+00:00"
+  },
+  "mention": null
+}

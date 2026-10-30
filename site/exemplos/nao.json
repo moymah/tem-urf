@@ -1,0 +1,17 @@
+{
+  "state": "nao",
+  "active": false,
+  "checkedAt": "2026-10-30T21:10:33.728092+00:00",
+  "activeDays": 60,
+  "maybeDays": 30,
+  "articlesChecked": 48,
+  "announcement": {
+    "title": "Notas da Atualização 26.2",
+    "url": "https://www.leagueoflegends.com/pt-br/news/game-updates/patch-26-2-notes",
+    "publishedAt": "2026-01-21T19:00:00.000Z",
+    "snippet": "O URFeA VOLTOU! Divirta-se com a ação de conjuração veloz e uma mecânica que deixa o coração acelerado entrando em uma versão do Rift em que as recargas mal existem e 5v5s de nível 1 na rota superior dão o pontapé inicial em todas as",
+    "daysAgo": 282,
+    "activeUntil": "2026-03-22T19:00:00+00:00"
+  },
+  "mention": null
+}
