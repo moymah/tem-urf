@@ -4,7 +4,7 @@ Site que mostra se o URF/ARURF está ativo no League of Legends: https://tem-urf
 
 ## Como funciona
 
-1. O [scraper.py](scraper.py) lê as notícias de [leagueoflegends.com/pt-br/news](https://www.leagueoflegends.com/pt-br/news/) e procura, nas notas de atualização, a publicação mais recente que anuncia a volta do modo (ex.: "O URFeA voltou!" ou "o retorno do URFeA"). Em português, o ARURF se chama **URFeA**.
+1. O [scraper.py](scraper.py) lê as notas de atualização de [leagueoflegends.com/pt-br/news](https://www.leagueoflegends.com/pt-br/news/game-updates/) pela API de conteúdo que o próprio site usa (`content.publishing.riotgames.com`, pública e sem chave, mas não documentada) e procura a publicação mais recente que anuncia a volta do modo (ex.: "O URFeA voltou!" ou "o retorno do URFeA"). Em português, o ARURF se chama **URFeA**.
 2. A Riot não divulga quando o modo acaba, então o URF é considerado ativo por **60 dias** após o anúncio (`ACTIVE_DAYS` no scraper).
 3. O site fica num Worker da Cloudflare, só com arquivos estáticos. A cada build, a Cloudflare roda o scraper, gera o `status.json` e publica a pasta [site/](site/). O arquivo [site/_headers](site/_headers) faz o `status.json` ser servido sem cache.
 4. Uma GitHub Action ([update.yml](.github/workflows/update.yml)) dispara um build novo do Worker uma vez por dia (21h UTC, 18h em Brasília), para o status ficar atualizado mesmo sem commits.
