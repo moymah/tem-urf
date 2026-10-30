@@ -1,0 +1,3 @@
+# O status muda a cada build, então o navegador não deve guardar cópia antiga
+/status.json
+  Cache-Control: no-cache
