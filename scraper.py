@@ -15,6 +15,7 @@ Uso: python3 scraper.py [arquivo_de_saida.json]
 
 import html
 import json
+import os
 import re
 import sys
 import urllib.parse
@@ -221,4 +222,7 @@ if __name__ == "__main__":
     if len(sys.argv) > 1:
         with open(sys.argv[1], "w", encoding="utf-8") as f:
             f.write(output + "\n")
+        # Gera também a página e o sitemap na mesma pasta do status
+        import pagina
+        pagina.write_site(status, os.path.dirname(os.path.abspath(sys.argv[1])))
     print(output)

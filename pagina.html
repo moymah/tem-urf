@@ -1,11 +1,28 @@
 <!doctype html>
-<html lang="pt-br">
+<!-- Modelo da página. O scraper.py preenche os campos {{...}} e salva em site/index.html. -->
+<html lang="pt-BR">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Tem URF?</title>
-  <meta name="description" content="Veja se o URF/URFeA está ativo no League of Legends agora.">
+  <title>{{title}}</title>
+  <meta name="description" content="{{description}}">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="{{url}}">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:site_name" content="Tem URF?">
+  <meta property="og:title" content="{{title}}">
+  <meta property="og:description" content="{{description}}">
+  <meta property="og:url" content="{{url}}">
+  <meta property="og:image" content="{{image}}">
+  <meta property="og:image:alt" content="{{emote_alt}}">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="{{title}}">
+  <meta name="twitter:description" content="{{description}}">
+  <meta name="twitter:image" content="{{image}}">
   <meta name="theme-color" content="#010a13">
+  <link rel="icon" href="img/sim.png" type="image/png">
+  <script type="application/ld+json">{{json_ld}}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -108,6 +125,7 @@
     .question {
       margin: 6px 0 0;
       font-size: 15px;
+      font-weight: 400;
       color: var(--muted);
     }
 
@@ -224,6 +242,20 @@
       font-size: 15px;
     }
 
+    .faq { margin-top: 48px; }
+    .faq > h2 {
+      margin: 0 0 16px;
+      text-align: center;
+      font-family: Cinzel, Georgia, serif;
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: .08em;
+      color: var(--gold);
+    }
+    .faq h3 { margin: 0 0 6px; font-size: 16px; font-weight: 600; }
+    .faq p { margin: 0; color: #cdc6b5; font-size: 15px; }
+    .faq .card + .card { margin-top: 12px; }
+
     footer {
       margin-top: 36px;
       text-align: center;
@@ -238,7 +270,7 @@
     }
   </style>
 </head>
-<body data-state="carregando">
+<body data-state="{{state}}">
   <div class="visitors" id="visitors" hidden>
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/>
@@ -252,17 +284,17 @@
 
     <header>
       <p class="brand">TEM URF?</p>
-      <p class="question">O URF está ativo no League of Legends?</p>
+      <h1 class="question">O URF está ativo no League of Legends?</h1>
     </header>
 
     <div class="hero-row">
       <div class="hero" aria-live="polite">
         <div class="ring"></div>
-        <p id="answer">…</p>
+        <p id="answer">{{answer}}</p>
       </div>
-      <img class="emote" id="emote" width="256" height="256" alt="" hidden>
+      <img class="emote" id="emote" src="img/{{state}}.png" width="256" height="256" alt="{{emote_alt}}">
     </div>
-    <p id="summary">Verificando as notícias da Riot…</p>
+    <p id="summary">{{summary}}</p>
 
     <div class="cards" id="cards">
       <section class="card start wide" id="start" hidden>
@@ -286,7 +318,26 @@
       </section>
     </div>
 
-    <footer id="footer"></footer>
+    <section class="faq">
+      <h2>Perguntas frequentes</h2>
+      <div class="card">
+        <h3>Quando volta o URF?</h3>
+        <p id="faq-quando">{{faq_when}}</p>
+      </div>
+      <div class="card">
+        <h3>O que é o URF?</h3>
+        <p>{{faq_what}}</p>
+      </div>
+      <div class="card">
+        <h3>Como o Tem URF? sabe se o URF está ativo?</h3>
+        <p>{{faq_how}}</p>
+      </div>
+    </section>
+
+    <footer id="footer">
+      <p>Última verificação: {{checked}}</p>
+      <p>{{disclaimer}}</p>
+    </footer>
   </main>
 
   <script>
@@ -355,18 +406,7 @@
         $("announcement").hidden = false;
       }
 
-      $("footer").innerHTML = "";
-      for (const line of [
-        `Última verificação: ${shortFmt.format(now)}`,
-        // Aviso exigido pela Riot para projetos de fãs que usam conteúdo do jogo
-        "Tem URF? não é endossado pela Riot Games e não reflete as opiniões da Riot Games " +
-          "nem de ninguém oficialmente envolvido na produção ou gerenciamento das propriedades da Riot Games. " +
-          "Riot Games e todas as propriedades associadas são marcas comerciais ou registradas da Riot Games, Inc.",
-      ]) {
-        const p = document.createElement("p");
-        p.textContent = line;
-        $("footer").append(p);
-      }
+      $("footer").firstElementChild.textContent = `Última verificação: ${shortFmt.format(now)}`;
     }
 
     function renderDemoNav(current) {
@@ -406,15 +446,23 @@
     countVisit();
 
     const example = new URLSearchParams(location.search).get("exemplo");
-    const source = example in EXAMPLES ? `exemplos/${example}.json` : "status.json";
-    if (example in EXAMPLES) renderDemoNav(example);
+    const isExample = example in EXAMPLES;
+    const source = isExample ? `exemplos/${example}.json` : "status.json";
+    if (isExample) {
+      renderDemoNav(example);
+      // As respostas de exemplo não são reais, então não devem aparecer na busca
+      const robots = document.querySelector('meta[name="robots"]');
+      robots.content = "noindex, follow";
+    }
 
+    // A página já vem com a resposta do último build; aqui só completa os cards
     fetch(source, { cache: "no-store" })
       .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(render)
       .catch(() => {
+        if (!isExample) return;
         $("answer").textContent = "?";
-        $("summary").textContent = "Não consegui carregar o status agora.";
+        $("summary").textContent = "Não consegui carregar o exemplo agora.";
       });
   </script>
 </body>
