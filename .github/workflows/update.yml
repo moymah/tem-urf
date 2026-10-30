@@ -1,40 +1,24 @@
 name: Atualizar status do URF
 
+# O Netlify roda o scraper a cada build (ver netlify.toml). Esta Action só
+# dispara um build novo periodicamente, pelo build hook do Netlify.
 on:
   schedule:
     - cron: "0 */6 * * *" # a cada 6 horas
-  push:
-    branches: [main]
   workflow_dispatch:
 
-permissions:
-  contents: read
-  pages: write
-  id-token: write
-
-concurrency:
-  group: pages
-  cancel-in-progress: true
+permissions: {}
 
 jobs:
-  update:
+  rebuild:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-
-      - name: Verificar notícias da Riot
-        run: python scraper.py site/status.json
-
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: site
-
-      - id: deploy
-        uses: actions/deploy-pages@v4
+      - name: Disparar build no Netlify
+        env:
+          NETLIFY_BUILD_HOOK: ${{ secrets.NETLIFY_BUILD_HOOK }}
+        run: |
+          if [ -z "$NETLIFY_BUILD_HOOK" ]; then
+            echo "::error::Segredo NETLIFY_BUILD_HOOK não configurado"
+            exit 1
+          fi
+          curl --fail -sS -X POST -d '{}' "$NETLIFY_BUILD_HOOK"
