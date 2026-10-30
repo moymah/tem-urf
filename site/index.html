@@ -91,13 +91,31 @@
       color: var(--muted);
     }
 
+    .hero-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(8px, 3vw, 24px);
+      margin: 32px 0 12px;
+    }
     .hero {
       display: grid;
       place-items: center;
-      margin: 32px auto 12px;
-      width: min(300px, 78vw);
+      flex: none;
+      width: min(280px, 56vw);
       aspect-ratio: 1;
       position: relative;
+    }
+    .emote {
+      flex: none;
+      width: min(200px, 32vw);
+      height: auto;
+      filter: drop-shadow(0 0 24px var(--state-glow));
+      animation: bob 3.2s ease-in-out infinite;
+    }
+    .emote[hidden] { display: none; }
+    @keyframes bob {
+      50% { transform: translateY(-8px) rotate(-3deg); }
     }
     .ring {
       position: absolute;
@@ -121,7 +139,7 @@
       animation: spin 60s linear infinite;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
-    @media (prefers-reduced-motion: reduce) { .ring::after { animation: none; } }
+    @media (prefers-reduced-motion: reduce) { .ring::after, .emote { animation: none; } }
 
     #answer {
       position: relative;
@@ -209,9 +227,12 @@
       <p class="question">O URF está ativo no League of Legends?</p>
     </header>
 
-    <div class="hero" aria-live="polite">
-      <div class="ring"></div>
-      <p id="answer">…</p>
+    <div class="hero-row">
+      <div class="hero" aria-live="polite">
+        <div class="ring"></div>
+        <p id="answer">…</p>
+      </div>
+      <img class="emote" id="emote" width="256" height="256" alt="" hidden>
     </div>
     <p id="summary">Verificando as notícias da Riot…</p>
 
@@ -246,6 +267,11 @@
     const dateTimeFmt = new Intl.DateTimeFormat("pt-BR", { dateStyle: "long", timeStyle: "short", timeZone: TZ });
     const shortFmt = new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: "short", timeZone: TZ });
     const EXAMPLES = { sim: "Sim", talvez: "Talvez", nao: "Não" };
+    const EMOTES = {
+      sim: "Teemo fazendo joinha",
+      talvez: "Blitzcrank em dúvida",
+      nao: "Amumu chorando",
+    };
 
     const $ = (id) => document.getElementById(id);
     const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
@@ -278,6 +304,9 @@
       const { state, announcement: ann, mention } = status;
       document.body.dataset.state = state;
       $("answer").textContent = { sim: "SIM", talvez: "TALVEZ", nao: "NÃO" }[state];
+      $("emote").src = `img/${state}.png`;
+      $("emote").alt = EMOTES[state];
+      $("emote").hidden = false;
 
       if (state === "sim") {
         $("summary").textContent = `A Riot anunciou a volta do URF ${daysText(ann.daysAgo)}.`;
@@ -303,6 +332,10 @@
         `Última verificação: ${shortFmt.format(now)}`,
         `“Sim” vale por ${status.activeDays} dias após o anúncio, já que a Riot não divulga quando o modo acaba. ` +
           `“Talvez” aparece quando uma nota dos últimos ${status.maybeDays} dias cita o URF sem anunciar a volta.`,
+        // Aviso exigido pela Riot para projetos de fãs que usam conteúdo do jogo
+        "Tem URF? não é endossado pela Riot Games e não reflete as opiniões da Riot Games " +
+          "nem de ninguém oficialmente envolvido na produção ou gerenciamento das propriedades da Riot Games. " +
+          "Riot Games e todas as propriedades associadas são marcas comerciais ou registradas da Riot Games, Inc.",
       ]) {
         const p = document.createElement("p");
         p.textContent = line;
