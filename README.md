@@ -7,7 +7,7 @@ Site que mostra se o URF/ARURF está ativo no League of Legends.
 1. O [scraper.py](scraper.py) lê as notícias de [leagueoflegends.com/pt-br/news](https://www.leagueoflegends.com/pt-br/news/) e procura, nas notas de atualização, a publicação mais recente que anuncia a volta do modo (ex.: "O URFeA voltou!" ou "o retorno do URFeA"). Em português, o ARURF se chama **URFeA**.
 2. A Riot não divulga quando o modo acaba, então o URF é considerado ativo por **60 dias** após o anúncio (`ACTIVE_DAYS` no scraper).
 3. O site fica no Netlify. A cada build, o Netlify roda o scraper, gera o `status.json` e publica a pasta [site/](site/) (ver [netlify.toml](netlify.toml)).
-4. Uma GitHub Action ([update.yml](.github/workflows/update.yml)) dispara um build novo no Netlify a cada 6 horas, para o status ficar atualizado mesmo sem commits.
+4. Uma GitHub Action ([update.yml](.github/workflows/update.yml)) dispara um build novo no Netlify uma vez por dia (21h UTC, 18h em Brasília), para o status ficar atualizado mesmo sem commits.
 
 Sem chave de API, sem servidor e sem dependências: só Python e a biblioteca padrão.
 
