@@ -54,8 +54,28 @@
       width: 100%;
       max-width: 720px;
       margin: 0 auto;
-      padding: 40px 16px 56px;
+      padding: 64px 16px 56px;
     }
+
+    .visitors {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      z-index: 1;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--surface);
+      backdrop-filter: blur(6px);
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .visitors[hidden] { display: none; }
+    .visitors svg { flex: none; color: var(--gold); }
+    .visitors strong { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
 
     .demo {
       display: flex;
@@ -219,6 +239,14 @@
   </style>
 </head>
 <body data-state="carregando">
+  <div class="visitors" id="visitors" hidden>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/>
+      <circle cx="12" cy="12" r="3"/>
+    </svg>
+    <span><strong id="visitors-total"></strong> <span id="visitors-label"></span></span>
+  </div>
+
   <main>
     <nav class="demo" id="demo" hidden></nav>
 
@@ -357,6 +385,25 @@
       nav.append(real);
       nav.hidden = false;
     }
+
+    // Conta cada navegador uma vez só; nas outras visitas, só lê o total
+    async function countVisit() {
+      const KEY = "tem-urf:visitou";
+      let counted = false;
+      try { counted = localStorage.getItem(KEY) === "1"; } catch {}
+      try {
+        const r = await fetch("/api/visitas", { method: counted ? "GET" : "POST" });
+        if (!r.ok) return;
+        const { total } = await r.json();
+        try { localStorage.setItem(KEY, "1"); } catch {}
+        $("visitors-total").textContent = total.toLocaleString("pt-BR");
+        $("visitors-label").textContent = total === 1 ? "visitante" : "visitantes";
+        $("visitors").hidden = false;
+      } catch {
+        // Sem o Worker (ex.: servidor local simples), o contador não aparece
+      }
+    }
+    countVisit();
 
     const example = new URLSearchParams(location.search).get("exemplo");
     const source = example in EXAMPLES ? `exemplos/${example}.json` : "status.json";
