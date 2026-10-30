@@ -1,0 +1,12 @@
+[build]
+  command = "python3 scraper.py site/status.json"
+  publish = "site"
+
+[build.environment]
+  PYTHON_VERSION = "3.12"
+
+# O status muda a cada build, então o navegador não deve guardar cópia antiga
+[[headers]]
+  for = "/status.json"
+  [headers.values]
+    Cache-Control = "no-cache"
