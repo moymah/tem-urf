@@ -5,125 +5,338 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Tem URF?</title>
   <meta name="description" content="Veja se o URF/URFeA está ativo no League of Legends agora.">
+  <meta name="theme-color" content="#010a13">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #0a1018;
-      --card: #111a26;
+      --bg: #010a13;
+      --surface: rgba(10, 20, 32, .72);
+      --border: rgba(200, 170, 110, .22);
       --text: #f0e6d2;
       --muted: #a09b8c;
       --gold: #c8aa6e;
-      --yes: #2fd18b;
-      --no: #e84057;
-      --border: #1e2a3a;
+      --gold-bright: #f0d48a;
+      --teal: #0ac8b9;
+      --state: var(--muted);
+      --state-glow: transparent;
     }
+    body[data-state="sim"] { --state: #2fe6a6; --state-glow: rgba(47, 230, 166, .35); }
+    body[data-state="talvez"] { --state: #f2b84b; --state-glow: rgba(242, 184, 75, .32); }
+    body[data-state="nao"] { --state: #e84057; --state-glow: rgba(232, 64, 87, .28); }
+
     * { box-sizing: border-box; }
     body {
       margin: 0;
       min-height: 100vh;
+      background:
+        radial-gradient(60rem 40rem at 50% -10%, rgba(10, 200, 185, .14), transparent 60%),
+        radial-gradient(50rem 30rem at 50% 110%, rgba(200, 170, 110, .10), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    /* Padrão hextech discreto no fundo */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: .05;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='98' viewBox='0 0 56 98'%3E%3Cpath d='M28 0l28 16v33L28 65 0 49V16z M28 65l28 16v33M28 65L0 81v33' fill='none' stroke='%23c8aa6e' stroke-width='1'/%3E%3C/svg%3E");
+    }
+
+    main {
+      position: relative;
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 40px 16px 56px;
+    }
+
+    .demo {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: center;
-      padding: 32px 16px;
-      background: radial-gradient(ellipse at top, #16243a 0%, var(--bg) 60%);
-      color: var(--text);
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      gap: 8px;
+      margin-bottom: 28px;
+      font-size: 13px;
+      color: var(--muted);
     }
-    main { width: 100%; max-width: 560px; text-align: center; }
-    h1 {
-      margin: 0 0 8px;
-      font-size: 14px;
-      letter-spacing: .2em;
+    .demo a {
+      padding: 4px 12px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      color: var(--text);
+      text-decoration: none;
+    }
+    .demo a[aria-current] { border-color: var(--gold); background: rgba(200, 170, 110, .14); }
+
+    header { text-align: center; }
+    .brand {
+      margin: 0;
+      font-family: Cinzel, Georgia, serif;
+      font-weight: 800;
+      font-size: 15px;
+      letter-spacing: .32em;
+      color: var(--gold);
+    }
+    .question {
+      margin: 6px 0 0;
+      font-size: 15px;
+      color: var(--muted);
+    }
+
+    .hero {
+      display: grid;
+      place-items: center;
+      margin: 32px auto 12px;
+      width: min(300px, 78vw);
+      aspect-ratio: 1;
+      position: relative;
+    }
+    .ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 2px solid var(--gold);
+      box-shadow:
+        0 0 0 10px rgba(1, 10, 19, .9),
+        0 0 0 11px rgba(200, 170, 110, .35),
+        0 0 80px var(--state-glow),
+        inset 0 0 60px var(--state-glow);
+      background: radial-gradient(circle, rgba(10, 20, 32, .9) 55%, rgba(10, 20, 32, .6));
+      transition: box-shadow .6s ease;
+    }
+    .ring::after {
+      content: "";
+      position: absolute;
+      inset: 14px;
+      border-radius: 50%;
+      border: 1px dashed rgba(200, 170, 110, .35);
+      animation: spin 60s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { .ring::after { animation: none; } }
+
+    #answer {
+      position: relative;
+      margin: 0;
+      font-family: Cinzel, Georgia, serif;
+      font-weight: 800;
+      font-size: clamp(44px, 14vw, 76px);
+      letter-spacing: .04em;
+      color: var(--state);
+      text-shadow: 0 0 32px var(--state-glow);
+    }
+    body[data-state="talvez"] #answer { font-size: clamp(36px, 11vw, 60px); }
+
+    #summary {
+      margin: 24px auto 0;
+      max-width: 520px;
+      text-align: center;
+      font-size: 18px;
+      font-weight: 500;
+    }
+
+    .cards { display: grid; gap: 16px; margin-top: 36px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      backdrop-filter: blur(6px);
+    }
+    .card[hidden] { display: none; }
+    .card h2 {
+      margin: 0 0 10px;
+      font-family: Cinzel, Georgia, serif;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: .16em;
       text-transform: uppercase;
       color: var(--gold);
     }
-    #answer {
-      font-size: clamp(96px, 28vw, 168px);
-      font-weight: 900;
-      line-height: 1;
-      margin: 8px 0 12px;
-      color: var(--muted);
+    .card.start { border-color: var(--state); }
+    .start-date {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--gold-bright);
     }
-    #answer.yes { color: var(--yes); text-shadow: 0 0 48px rgba(47, 209, 139, .35); }
-    #answer.no { color: var(--no); }
-    #summary { font-size: 18px; margin: 0 0 32px; }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 20px;
-      text-align: left;
+    .start-relative { margin: 2px 0 0; color: var(--muted); }
+    .card a.title {
+      display: inline-block;
+      color: var(--text);
+      font-weight: 600;
+      text-decoration: none;
+      border-bottom: 1px solid var(--gold);
     }
-    .card h2 {
-      margin: 0 0 8px;
-      font-size: 12px;
-      letter-spacing: .12em;
-      text-transform: uppercase;
-      color: var(--muted);
-    }
-    .card a { color: var(--gold); font-weight: 600; text-decoration: none; }
-    .card a:hover { text-decoration: underline; }
+    .card a.title:hover { color: var(--gold-bright); }
+    .meta { margin: 2px 0 0; font-size: 14px; color: var(--muted); }
     blockquote {
-      margin: 12px 0 0;
-      padding-left: 12px;
+      margin: 14px 0 0;
+      padding: 2px 0 2px 14px;
       border-left: 3px solid var(--gold);
-      color: var(--muted);
-      font-size: 14px;
-      line-height: 1.5;
+      color: #cdc6b5;
+      font-size: 15px;
     }
-    footer { margin-top: 24px; font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+    footer {
+      margin-top: 36px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    footer p { margin: 4px 0; }
+
+    @media (min-width: 640px) {
+      .cards.two { grid-template-columns: 1fr 1fr; }
+      .cards .wide { grid-column: 1 / -1; }
+    }
   </style>
 </head>
-<body>
+<body data-state="carregando">
   <main>
-    <h1>O URF está ativo no LoL?</h1>
-    <div id="answer">…</div>
+    <nav class="demo" id="demo" hidden></nav>
+
+    <header>
+      <p class="brand">TEM URF?</p>
+      <p class="question">O URF está ativo no League of Legends?</p>
+    </header>
+
+    <div class="hero" aria-live="polite">
+      <div class="ring"></div>
+      <p id="answer">…</p>
+    </div>
     <p id="summary">Verificando as notícias da Riot…</p>
-    <section class="card" id="announcement" hidden>
-      <h2>Último anúncio do URF</h2>
-      <a id="ann-link" target="_blank" rel="noopener"></a>
-      <div id="ann-date"></div>
-      <blockquote id="ann-snippet"></blockquote>
-    </section>
+
+    <div class="cards" id="cards">
+      <section class="card start wide" id="start" hidden>
+        <h2>Início do evento</h2>
+        <p class="start-date" id="start-date"></p>
+        <p class="start-relative" id="start-relative"></p>
+      </section>
+
+      <section class="card wide" id="mention" hidden>
+        <h2>Por que talvez?</h2>
+        <a class="title" id="mention-link" target="_blank" rel="noopener"></a>
+        <p class="meta" id="mention-date"></p>
+        <blockquote id="mention-snippet"></blockquote>
+      </section>
+
+      <section class="card wide" id="announcement" hidden>
+        <h2>Último anúncio do URF</h2>
+        <a class="title" id="ann-link" target="_blank" rel="noopener"></a>
+        <p class="meta" id="ann-date"></p>
+        <blockquote id="ann-snippet"></blockquote>
+      </section>
+    </div>
+
     <footer id="footer"></footer>
   </main>
+
   <script>
-    const dateFmt = new Intl.DateTimeFormat("pt-BR", { dateStyle: "long" });
-    const dateTimeFmt = new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: "short" });
+    const TZ = "America/Sao_Paulo";
+    const dateFmt = new Intl.DateTimeFormat("pt-BR", { dateStyle: "long", timeZone: TZ });
+    const dateTimeFmt = new Intl.DateTimeFormat("pt-BR", { dateStyle: "long", timeStyle: "short", timeZone: TZ });
+    const shortFmt = new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: "short", timeZone: TZ });
+    const EXAMPLES = { sim: "Sim", talvez: "Talvez", nao: "Não" };
 
-    function render(status) {
-      const answer = document.getElementById("answer");
-      const summary = document.getElementById("summary");
-      const ann = status.announcement;
+    const $ = (id) => document.getElementById(id);
+    const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+    const daysText = (n) => (n === 0 ? "hoje" : `há ${plural(n, "dia", "dias")}`);
 
-      answer.textContent = status.active ? "SIM" : "NÃO";
-      answer.className = status.active ? "yes" : "no";
-
-      if (ann) {
-        const days = ann.daysAgo === 1 ? "1 dia" : `${ann.daysAgo} dias`;
-        summary.textContent = status.active
-          ? `A Riot anunciou a volta do URF há ${days}.`
-          : `O último anúncio do URF foi há ${days}.`;
-        document.getElementById("ann-link").textContent = ann.title;
-        document.getElementById("ann-link").href = ann.url;
-        document.getElementById("ann-date").textContent = dateFmt.format(new Date(ann.publishedAt));
-        document.getElementById("ann-snippet").textContent = `“${ann.snippet}…”`;
-        document.getElementById("announcement").hidden = false;
-      } else {
-        summary.textContent = "Nenhum anúncio do URF nas notícias recentes da Riot.";
-      }
-
-      document.getElementById("footer").innerHTML =
-        `Última verificação: ${dateTimeFmt.format(new Date(status.checkedAt))}<br>` +
-        `Considera o URF ativo por ${status.activeDays} dias após o anúncio, ` +
-        `já que a Riot não divulga quando o modo acaba.`;
+    function fillArticle(prefix, article) {
+      $(`${prefix}-link`).textContent = article.title;
+      $(`${prefix}-link`).href = article.url;
+      $(`${prefix}-date`).textContent =
+        `Publicado em ${dateFmt.format(new Date(article.publishedAt))} (${daysText(article.daysAgo)})`;
+      $(`${prefix}-snippet`).textContent = `“${article.snippet}…”`;
     }
 
-    fetch("status.json", { cache: "no-store" })
+    function renderStart(start, now) {
+      if (!start) return;
+      // Sem horário, a data vale para o dia todo no horário de Brasília
+      const when = new Date(start.datetime || `${start.date}T00:00:00-03:00`);
+      $("start-date").textContent = start.datetime
+        ? `${dateTimeFmt.format(when)} (Brasília)`
+        : dateFmt.format(when);
+      const days = Math.round((when - now) / 86400000);
+      $("start-relative").textContent = when > now
+        ? (days <= 0 ? "Começa hoje" : `Começa em ${plural(days, "dia", "dias")}`)
+        : (days === 0 ? "Começou hoje" : `Começou há ${plural(-days, "dia", "dias")}`);
+      $("start").hidden = false;
+    }
+
+    function render(status) {
+      const now = new Date(status.checkedAt);
+      const { state, announcement: ann, mention } = status;
+      document.body.dataset.state = state;
+      $("answer").textContent = { sim: "SIM", talvez: "TALVEZ", nao: "NÃO" }[state];
+
+      if (state === "sim") {
+        $("summary").textContent = `A Riot anunciou a volta do URF ${daysText(ann.daysAgo)}.`;
+        renderStart(ann.startDate, now);
+      } else if (state === "talvez") {
+        $("summary").textContent =
+          "A Riot citou o URF numa nota recente, mas sem anunciar que ele voltou.";
+        fillArticle("mention", mention);
+        $("mention").hidden = false;
+      } else {
+        $("summary").textContent = ann
+          ? `O último anúncio do URF foi ${daysText(ann.daysAgo)}.`
+          : "Nenhum anúncio do URF nas notas de atualização recentes.";
+      }
+
+      if (ann) {
+        fillArticle("ann", ann);
+        $("announcement").hidden = false;
+      }
+
+      $("footer").innerHTML = "";
+      for (const line of [
+        `Última verificação: ${shortFmt.format(now)}`,
+        `“Sim” vale por ${status.activeDays} dias após o anúncio, já que a Riot não divulga quando o modo acaba. ` +
+          `“Talvez” aparece quando uma nota dos últimos ${status.maybeDays} dias cita o URF sem anunciar a volta.`,
+      ]) {
+        const p = document.createElement("p");
+        p.textContent = line;
+        $("footer").append(p);
+      }
+    }
+
+    function renderDemoNav(current) {
+      const nav = $("demo");
+      nav.append("Exemplo:");
+      for (const [key, label] of Object.entries(EXAMPLES)) {
+        const a = document.createElement("a");
+        a.href = `?exemplo=${key}`;
+        a.textContent = label;
+        if (key === current) a.setAttribute("aria-current", "page");
+        nav.append(a);
+      }
+      const real = document.createElement("a");
+      real.href = "./";
+      real.textContent = "Status real";
+      nav.append(real);
+      nav.hidden = false;
+    }
+
+    const example = new URLSearchParams(location.search).get("exemplo");
+    const source = example in EXAMPLES ? `exemplos/${example}.json` : "status.json";
+    if (example in EXAMPLES) renderDemoNav(example);
+
+    fetch(source, { cache: "no-store" })
       .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(render)
       .catch(() => {
-        document.getElementById("answer").textContent = "?";
-        document.getElementById("summary").textContent = "Não consegui carregar o status agora.";
+        $("answer").textContent = "?";
+        $("summary").textContent = "Não consegui carregar o status agora.";
       });
   </script>
 </body>

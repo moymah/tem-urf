@@ -1,0 +1,23 @@
+{
+  "state": "talvez",
+  "active": false,
+  "checkedAt": "2025-12-05T21:00:00+00:00",
+  "activeDays": 60,
+  "maybeDays": 30,
+  "articlesChecked": 26,
+  "announcement": {
+    "title": "Notas da Atualização 25.15",
+    "url": "https://www.leagueoflegends.com/pt-br/news/game-updates/patch-25-15-notes",
+    "publishedAt": "2025-07-29T18:00:00.000Z",
+    "snippet": "O URFeA voltou! O modo acontecerá no mapa do Florescer Espiritual juntamente com todas as mudanças, além do novo sistema de cartas do ARAM! Ajustamos o balanceamento de Campeões em comparação a outros lançamentos do URF, mas ficaremos",
+    "daysAgo": 129,
+    "activeUntil": "2025-09-27T18:00:00+00:00"
+  },
+  "mention": {
+    "title": "Notas da Atualização 25.24",
+    "url": "https://www.leagueoflegends.com/pt-br/news/game-updates/patch-25-24-notes",
+    "publishedAt": "2025-12-02T19:00:00.000Z",
+    "snippet": "O WASD estará disponível nas seguintes filas: Normal: Personalizada, Jogo Dinâmico, ARAM Modos de jogo: Arena, ARAM: Desordem, URFeA Novos recursos do WASD Câmera dinâmica: uma nova câmera que segue seu mouse (acompanha configurações de velocidade). Botão Batedor: clique com o botão do meio no seu mouse para mover livremente a câmera na opção dinâmic",
+    "daysAgo": 3
+  }
+}
