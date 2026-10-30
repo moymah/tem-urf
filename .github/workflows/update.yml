@@ -4,7 +4,9 @@ name: Atualizar status do URF
 # dispara um build novo periodicamente, pelo build hook do Netlify.
 on:
   schedule:
-    - cron: "0 */6 * * *" # a cada 6 horas
+    # Todo dia às 21h UTC (18h em Brasília), depois do horário em que a Riot
+    # costuma publicar as notas de atualização (por volta das 19h UTC)
+    - cron: "0 21 * * *"
   workflow_dispatch:
 
 permissions: {}
