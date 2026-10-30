@@ -18,6 +18,12 @@ export class Contador extends DurableObject {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    // www.temurf.com leva para temurf.com, para o site ter um endereço só
+    if (url.hostname === "www.temurf.com") {
+      url.hostname = "temurf.com";
+      return Response.redirect(url.toString(), 301);
+    }
+
     if (url.pathname !== "/api/visitas") {
       return env.ASSETS.fetch(request);
     }
