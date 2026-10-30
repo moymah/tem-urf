@@ -10,7 +10,7 @@ import re
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-SITE_URL = "https://tem-urf.marisa-am.workers.dev/"
+SITE_URL = "https://temurf.com/"
 TEMPLATE = Path(__file__).parent / "pagina.html"
 BRT = timezone(timedelta(hours=-3))
 MONTHS = [

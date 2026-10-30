@@ -1,6 +1,6 @@
 # Tem URF?
 
-Site que mostra se o URF/ARURF está ativo no League of Legends: https://tem-urf.marisa-am.workers.dev/
+Site que mostra se o URF/ARURF está ativo no League of Legends: https://temurf.com/
 
 ## Como funciona
 
@@ -33,5 +33,6 @@ Depois é só abrir http://localhost:8787. (Com `python3 -m http.server -d site 
    - **Deploy command:** `npx wrangler deploy` (lê o [wrangler.jsonc](wrangler.jsonc), que já aponta a pasta `site` e o contador).
 3. Nas configurações de build do Worker, crie um **deploy hook** para a branch `main` e copie a URL.
 4. No GitHub, em **Settings → Secrets and variables → Actions**, crie o segredo `DEPLOY_HOOK_URL` com essa URL.
+5. Nas configurações do Worker, em **Domains & Routes**, adicione `temurf.com` como domínio personalizado (o domínio precisa estar na Cloudflare). Se trocar de domínio, mude `SITE_URL` em [pagina.py](pagina.py) e o endereço do sitemap em [site/robots.txt](site/robots.txt).
 
 A Action também pode ser rodada na mão em **Actions → Atualizar status do URF → Run workflow**.

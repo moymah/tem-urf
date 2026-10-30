@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /api/
 
-Sitemap: https://tem-urf.marisa-am.workers.dev/sitemap.xml
+Sitemap: https://temurf.com/sitemap.xml
