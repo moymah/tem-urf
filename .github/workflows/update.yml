@@ -1,7 +1,7 @@
 name: Atualizar status do URF
 
-# O Netlify roda o scraper a cada build (ver netlify.toml). Esta Action só
-# dispara um build novo periodicamente, pelo build hook do Netlify.
+# O Cloudflare Pages roda o scraper a cada build. Esta Action só dispara um
+# build novo periodicamente, pelo deploy hook do projeto.
 on:
   schedule:
     # Todo dia às 21h UTC (18h em Brasília), depois do horário em que a Riot
@@ -15,12 +15,12 @@ jobs:
   rebuild:
     runs-on: ubuntu-latest
     steps:
-      - name: Disparar build no Netlify
+      - name: Disparar build no Cloudflare Pages
         env:
-          NETLIFY_BUILD_HOOK: ${{ secrets.NETLIFY_BUILD_HOOK }}
+          DEPLOY_HOOK_URL: ${{ secrets.DEPLOY_HOOK_URL }}
         run: |
-          if [ -z "$NETLIFY_BUILD_HOOK" ]; then
-            echo "::error::Segredo NETLIFY_BUILD_HOOK não configurado"
+          if [ -z "$DEPLOY_HOOK_URL" ]; then
+            echo "::error::Segredo DEPLOY_HOOK_URL não configurado"
             exit 1
           fi
-          curl --fail -sS -X POST -d '{}' "$NETLIFY_BUILD_HOOK"
+          curl --fail -sS -X POST "$DEPLOY_HOOK_URL"
