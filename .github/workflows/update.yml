@@ -1,6 +1,6 @@
 name: Atualizar status do URF
 
-# O Cloudflare Pages roda o scraper a cada build. Esta Action só dispara um
+# A Cloudflare roda o scraper a cada build do Worker. Esta Action só dispara um
 # build novo periodicamente, pelo deploy hook do projeto.
 on:
   schedule:
@@ -15,7 +15,7 @@ jobs:
   rebuild:
     runs-on: ubuntu-latest
     steps:
-      - name: Disparar build no Cloudflare Pages
+      - name: Disparar build na Cloudflare
         env:
           DEPLOY_HOOK_URL: ${{ secrets.DEPLOY_HOOK_URL }}
         run: |
