@@ -34,13 +34,13 @@ pagina.html             modelo da página
 worker.js               Cloudflare Worker: serve o site e o contador de visitas
 wrangler.jsonc          configuração do Worker
 site/                   arquivos estáticos publicados (imagens, robots.txt, exemplos)
-.github/workflows/      Action que dispara a atualização diária
+.github/workflows/      Action para disparar uma atualização na mão
 ```
 
 - **Sem dependências:** o scraper e o gerador da página usam só Python e a biblioteca padrão.
 - **Página gerada no build:** a página já sai com a resposta, o título e a descrição do dia, para funcionar e aparecer nos buscadores sem depender de JavaScript.
 - **Hospedagem:** o site roda num [Cloudflare Worker](https://developers.cloudflare.com/workers/). A cada build, a Cloudflare roda o scraper e publica a pasta `site/`. O Worker também guarda um contador de visitantes num Durable Object (`/api/visitas`).
-- **Atualização diária:** uma GitHub Action dispara um build novo uma vez por dia, depois do horário em que a Riot costuma publicar as notas.
+- **Atualização diária:** um [Cron Trigger](https://developers.cloudflare.com/workers/configuration/cron-triggers/) do Worker dispara um build novo uma vez por dia, depois do horário em que a Riot costuma publicar as notas. Uma GitHub Action faz o mesmo quando acionada na mão.
 
 ## Rodando localmente
 
@@ -67,9 +67,11 @@ Para ver cada resposta com dados de exemplo (tirados de notas reais de 2025), ad
 2. Configure o build:
    - **Build command:** `python3 scraper.py site/status.json`
    - **Deploy command:** `npx wrangler deploy`
-3. Crie um **deploy hook** para a branch `main` e salve a URL como o segredo `DEPLOY_HOOK_URL` no GitHub (**Settings → Secrets and variables → Actions**). É ele que a Action usa para atualizar o site todo dia.
+3. Crie um **deploy hook** para a branch `main` e salve a URL como o segredo `DEPLOY_HOOK_URL` nas variáveis e segredos do Worker. É ele que o Cron Trigger usa para atualizar o site todo dia. Para também poder atualizar pela GitHub Action, salve a mesma URL como segredo `DEPLOY_HOOK_URL` em **Settings → Secrets and variables → Actions**.
 4. Troque o domínio `temurf.com` pelo seu em [wrangler.jsonc](wrangler.jsonc), [worker.js](worker.js), [pagina.py](pagina.py) (`SITE_URL`) e [site/robots.txt](site/robots.txt).
 
-## Aviso
+## Licença e aviso
 
-O Tem URF? é um projeto de fã, sem ligação com a Riot Games. League of Legends e todos os nomes, imagens e marcas relacionados pertencem à Riot Games, Inc.
+O código está sob a [licença MIT](LICENSE).
+
+O Tem URF? é um projeto de fã, sem ligação com a Riot Games. League of Legends e todos os nomes, imagens e marcas relacionados pertencem à Riot Games, Inc. e não estão cobertos pela licença do código.

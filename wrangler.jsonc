@@ -19,6 +19,10 @@
     // aconteceria nas páginas
     "run_worker_first": true
   },
+  // Atualiza o status todo dia às 21h UTC (18h em Brasília), depois do horário
+  // em que a Riot costuma publicar as notas (por volta das 19h UTC). O Worker
+  // dispara um build novo pelo deploy hook, guardado no segredo DEPLOY_HOOK_URL.
+  "triggers": { "crons": ["0 21 * * *"] },
   "durable_objects": {
     "bindings": [{ "name": "CONTADOR", "class_name": "Contador" }]
   },

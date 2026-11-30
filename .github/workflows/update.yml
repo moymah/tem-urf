@@ -1,12 +1,9 @@
 name: Atualizar status do URF
 
-# A Cloudflare roda o scraper a cada build do Worker. Esta Action só dispara um
-# build novo periodicamente, pelo deploy hook do projeto.
+# A atualização diária roda num Cron Trigger do próprio Worker (ver
+# wrangler.jsonc). Esta Action serve só para disparar um build novo na mão, em
+# Actions → Atualizar status do URF → Run workflow.
 on:
-  schedule:
-    # Todo dia às 21h UTC (18h em Brasília), depois do horário em que a Riot
-    # costuma publicar as notas de atualização (por volta das 19h UTC)
-    - cron: "0 21 * * *"
   workflow_dispatch:
 
 permissions: {}

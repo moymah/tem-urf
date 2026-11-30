@@ -39,4 +39,16 @@ export default {
     }
     return Response.json({ total }, { headers: { "Cache-Control": "no-store" } });
   },
+
+  // Roda no horário do Cron Trigger (ver wrangler.jsonc) e dispara um build
+  // novo pelo deploy hook. A cada build, a Cloudflare roda o scraper de novo.
+  async scheduled(controller, env) {
+    if (!env.DEPLOY_HOOK_URL) {
+      throw new Error("Segredo DEPLOY_HOOK_URL não configurado no Worker");
+    }
+    const resposta = await fetch(env.DEPLOY_HOOK_URL, { method: "POST" });
+    if (!resposta.ok) {
+      throw new Error(`Deploy hook respondeu ${resposta.status}`);
+    }
+  },
 };
