@@ -1,38 +1,75 @@
 # Tem URF?
 
-Site que mostra se o URF/ARURF está ativo no League of Legends: https://temurf.com/
+Um site de uma pergunta só: **o URF está ativo no League of Legends agora?**
 
-## Como funciona
+👉 [temurf.com](https://temurf.com/)
 
-1. O [scraper.py](scraper.py) lê as notas de atualização de [leagueoflegends.com/pt-br/news](https://www.leagueoflegends.com/pt-br/news/game-updates/) pela API de conteúdo que o próprio site usa (`content.publishing.riotgames.com`, pública e sem chave, mas não documentada). Em português, o ARURF se chama **URFeA**.
-2. A resposta do site é uma de três:
-   - **Sim:** uma nota dos últimos **60 dias** (`ACTIVE_DAYS`) anuncia a volta do modo (ex.: "O URFeA voltou!" ou "o retorno do URFeA"). A Riot não divulga quando o modo acaba, então esse prazo é uma estimativa.
-   - **Talvez:** nenhum anúncio recente, mas uma nota dos últimos **30 dias** (`MAYBE_DAYS`) cita o URF de outro jeito (ex.: "WASD disponível no URFeA"). "Missão: Autoridade do URF", um aprimoramento do ARAM, não conta.
-   - **Não:** nenhum dos dois.
-3. Se o anúncio traz a data de início (ex.: "23 de janeiro de 2025, às 17h BRT"), ela aparece no site. Quando há datas por região, vale a do servidor BR.
-4. O site fica num Worker da Cloudflare ([wrangler.jsonc](wrangler.jsonc)). A cada build, a Cloudflare roda o scraper, que gera o `status.json`, o `index.html` (a partir do modelo [pagina.html](pagina.html), via [pagina.py](pagina.py)) e o `sitemap.xml`, e publica a pasta [site/](site/). A página já sai com a resposta, o título e a descrição do dia, para os buscadores lerem sem depender do JavaScript. O arquivo [site/_headers](site/_headers) faz o `status.json` ser servido sem cache.
-   - O [worker.js](worker.js) também guarda o contador de visitantes num Durable Object (`/api/visitas`). Cada navegador conta uma vez só.
-5. Uma GitHub Action ([update.yml](.github/workflows/update.yml)) dispara um build novo do Worker uma vez por dia (21h UTC, 18h em Brasília), para o status ficar atualizado mesmo sem commits.
+O URF (Ultra Rápido e Furioso) é um modo temporário do LoL que aparece e some sem calendário fixo. Em vez de procurar nas notas de atualização, o site responde direto: **Sim**, **Talvez** ou **Não**.
 
-Sem chave de API e sem dependências: o scraper usa só Python e a biblioteca padrão.
+## Como a resposta é decidida
 
-## Rodar localmente
+Todo dia, o [scraper.py](scraper.py) lê as notas de atualização oficiais do League of Legends em português e classifica o que encontrou:
+
+| Resposta | Quando |
+| --- | --- |
+| **Sim** | Uma nota dos últimos 60 dias anuncia a volta do modo (ex.: "O URFeA voltou!"). |
+| **Talvez** | Não há anúncio recente, mas uma nota dos últimos 30 dias cita o URF de outro jeito. |
+| **Não** | Nenhum dos dois. |
+
+Alguns detalhes:
+
+- Em português, o ARURF se chama **URFeA**, e o scraper reconhece os dois nomes.
+- A Riot não divulga quando o modo acaba, então os 60 dias do "Sim" são uma estimativa. Os prazos ficam em `ACTIVE_DAYS` e `MAYBE_DAYS`, no início do scraper.
+- Quando o anúncio traz a data de início, ela aparece no site. Se houver datas por região, vale a do servidor BR.
+- Citações que não são o modo, como o aprimoramento "Missão: Autoridade do URF" do ARAM, são ignoradas.
+
+Os dados vêm da mesma API de conteúdo que o site leagueoflegends.com usa para montar suas páginas. Ela é pública e não pede chave, mas não é documentada, então pode mudar sem aviso.
+
+## Como o projeto é organizado
+
+```
+scraper.py              lê as notas e gera status.json
+pagina.py               gera index.html e sitemap.xml a partir do status
+pagina.html             modelo da página
+worker.js               Cloudflare Worker: serve o site e o contador de visitas
+wrangler.jsonc          configuração do Worker
+site/                   arquivos estáticos publicados (imagens, robots.txt, exemplos)
+.github/workflows/      Action que dispara a atualização diária
+```
+
+- **Sem dependências:** o scraper e o gerador da página usam só Python e a biblioteca padrão.
+- **Página gerada no build:** a página já sai com a resposta, o título e a descrição do dia, para funcionar e aparecer nos buscadores sem depender de JavaScript.
+- **Hospedagem:** o site roda num [Cloudflare Worker](https://developers.cloudflare.com/workers/). A cada build, a Cloudflare roda o scraper e publica a pasta `site/`. O Worker também guarda um contador de visitantes num Durable Object (`/api/visitas`).
+- **Atualização diária:** uma GitHub Action dispara um build novo uma vez por dia, depois do horário em que a Riot costuma publicar as notas.
+
+## Rodando localmente
+
+Precisa de Python 3 e, para o Worker, de Node.js.
 
 ```bash
 python3 scraper.py site/status.json
 npx wrangler dev
 ```
 
-Depois é só abrir http://localhost:8787. (Com `python3 -m http.server -d site 8000` também funciona, mas sem o contador de visitantes.) Para ver como fica cada resposta com dados de exemplo (notas reais de 2025), use `?exemplo=sim`, `?exemplo=talvez` ou `?exemplo=nao`. Os arquivos ficam em [site/exemplos/](site/exemplos/).
+Depois, abra http://localhost:8787.
 
-## Configuração na Cloudflare (uma vez só)
+Se quiser só a página, sem o contador de visitantes:
 
-1. Na Cloudflare, em **Workers & Pages → Create**, importe o repositório `tem-urf` do GitHub como um Worker.
-2. Nas configurações de build do Worker:
+```bash
+python3 -m http.server -d site 8000
+```
+
+Para ver cada resposta com dados de exemplo (tirados de notas reais de 2025), adicione `?exemplo=sim`, `?exemplo=talvez` ou `?exemplo=nao` ao endereço. Os arquivos ficam em [site/exemplos/](site/exemplos/).
+
+## Publicando a sua versão
+
+1. Importe o repositório como um Worker na Cloudflare (**Workers & Pages → Create**).
+2. Configure o build:
    - **Build command:** `python3 scraper.py site/status.json`
-   - **Deploy command:** `npx wrangler deploy` (lê o [wrangler.jsonc](wrangler.jsonc), que já aponta a pasta `site` e o contador).
-3. Nas configurações de build do Worker, crie um **deploy hook** para a branch `main` e copie a URL.
-4. No GitHub, em **Settings → Secrets and variables → Actions**, crie o segredo `DEPLOY_HOOK_URL` com essa URL.
-5. Nas configurações do Worker, em **Domains & Routes**, adicione `temurf.com` como domínio personalizado (o domínio precisa estar na Cloudflare). Se trocar de domínio, mude `SITE_URL` em [pagina.py](pagina.py) e o endereço do sitemap em [site/robots.txt](site/robots.txt).
+   - **Deploy command:** `npx wrangler deploy`
+3. Crie um **deploy hook** para a branch `main` e salve a URL como o segredo `DEPLOY_HOOK_URL` no GitHub (**Settings → Secrets and variables → Actions**). É ele que a Action usa para atualizar o site todo dia.
+4. Troque o domínio `temurf.com` pelo seu em [wrangler.jsonc](wrangler.jsonc), [worker.js](worker.js), [pagina.py](pagina.py) (`SITE_URL`) e [site/robots.txt](site/robots.txt).
 
-A Action também pode ser rodada na mão em **Actions → Atualizar status do URF → Run workflow**.
+## Aviso
+
+O Tem URF? é um projeto de fã, sem ligação com a Riot Games. League of Legends e todos os nomes, imagens e marcas relacionados pertencem à Riot Games, Inc.
